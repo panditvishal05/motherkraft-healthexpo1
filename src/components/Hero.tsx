@@ -38,7 +38,7 @@ const Hero = ({ onAppointmentClick }: HeroProps) => {
             {hospitalInfo.name.split(' ').length === 2 ? (
               <>
                 <span className="tracking-[0.1em] uppercase">Motherkraft</span><br />
-                <span className="tracking-[0.46                git initem] uppercase text-white">Hospital</span>
+                <span className="tracking-[0.46em] uppercase text-white">Hospital</span>
               </>
             ) : hospitalInfo.name}
           </motion.h1>
