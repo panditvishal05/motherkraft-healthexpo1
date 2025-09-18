@@ -10,6 +10,8 @@ import Testimonials from "@/components/Testimonials";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import AppointmentModal from "@/components/AppointmentModal";
+import ParticleBackground from "@/components/ParticleBackground";
+import AnimatedCursor from "@/components/AnimatedCursor";
 import { Button } from "@/components/ui/button";
 import { Calendar, MessageCircle } from "lucide-react";
 import { jsonLdSchema } from "@/data/hospitalData";
@@ -27,7 +29,13 @@ const HospitalHome = () => {
         }}
       />
 
-      <div className="min-h-screen bg-background font-roboto">
+      <div className="min-h-screen bg-background font-roboto relative">
+        {/* Animated Cursor */}
+        <AnimatedCursor />
+        
+        {/* Particle Background */}
+        <ParticleBackground />
+        
         {/* Floating Action Buttons */}
         <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
           <motion.div

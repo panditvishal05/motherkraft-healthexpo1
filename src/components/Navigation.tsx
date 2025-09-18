@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Phone, Calendar, MapPin } from "lucide-react";
 import { hospitalInfo } from "@/data/hospitalData";
@@ -11,6 +11,19 @@ interface NavigationProps {
 
 const Navigation = ({ onAppointmentClick }: NavigationProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { scrollY } = useScroll();
+  const backgroundColor = useTransform(scrollY, [0, 100], ["rgba(255, 255, 255, 0.95)", "rgba(255, 255, 255, 0.98)"]);
+  const backdropBlur = useTransform(scrollY, [0, 100], ["blur(12px)", "blur(20px)"]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const menuItems = [
     { name: "Home", href: "#home" },
@@ -34,7 +47,13 @@ const Navigation = ({ onAppointmentClick }: NavigationProps) => {
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-hospital-primary/10 shadow-sm"
+      style={{ 
+        backgroundColor,
+        backdropFilter: backdropBlur
+      }}
+      className={`fixed top-0 left-0 right-0 z-50 border-b border-hospital-primary/10 shadow-sm transition-all duration-300 ${
+        isScrolled ? 'shadow-lg' : 'shadow-sm'
+      }`}
     >
       <div className="hospital-container">
         <div className="flex items-center justify-between h-16 lg:h-20">
@@ -54,16 +73,34 @@ const Navigation = ({ onAppointmentClick }: NavigationProps) => {
 
           {/* Desktop Menu */}
           <div className="hidden lg:flex items-center space-x-8">
-            {menuItems.map((item) => (
+            {menuItems.map((item, index) => (
               <motion.button
                 key={item.name}
                 onClick={() => scrollToSection(item.href)}
                 className="text-black hover:text-hospital-primary font-medium transition-colors relative group"
-                whileHover={{ y: -2 }}
-                transition={{ type: "spring", stiffness: 400 }}
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 + 0.3 }}
+                whileHover={{ 
+                  y: -2,
+                  scale: 1.05,
+                  transition: { type: "spring", stiffness: 400 }
+                }}
+                whileTap={{ scale: 0.95 }}
               >
                 {item.name}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-hospital-primary transition-all duration-300 group-hover:w-full"></span>
+                <motion.span 
+                  className="absolute -bottom-1 left-0 h-0.5 bg-hospital-primary"
+                  initial={{ width: 0 }}
+                  whileHover={{ width: "100%" }}
+                  transition={{ duration: 0.3 }}
+                />
+                <motion.div
+                  className="absolute inset-0 bg-hospital-primary/5 rounded-md"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  whileHover={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.2 }}
+                />
               </motion.button>
             ))}
           </div>
@@ -80,14 +117,26 @@ const Navigation = ({ onAppointmentClick }: NavigationProps) => {
               <span className="font-medium">{hospitalInfo.phone}</span>
             </motion.a>
             
-            <Button
-              onClick={onAppointmentClick}
-              className="hospital-button-primary group text-white bg-hospital-primary"
-              size="sm"
+            <motion.div
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
             >
-              <Calendar className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
-              Book Appointment
-            </Button>
+              <Button
+                onClick={onAppointmentClick}
+                className="hospital-button-primary group text-white bg-hospital-primary relative overflow-hidden"
+                size="sm"
+              >
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                  initial={{ x: "-100%" }}
+                  whileHover={{ x: "100%" }}
+                  transition={{ duration: 0.6 }}
+                />
+                <Calendar className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform relative z-10" />
+                <span className="relative z-10">Book Appointment</span>
+              </Button>
+            </motion.div>
           </div>
 
           {/* Mobile Menu Button */}
